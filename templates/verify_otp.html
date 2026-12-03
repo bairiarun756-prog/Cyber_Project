@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}OTP Verification{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-card-header">
+      <div class="auth-icon-circle" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+        </svg>
+      </div>
+      <h1>Two-Factor OTP Verification</h1>
+      <p>
+        {% if smtp_configured %}
+          Enter the 6-digit security code sent to <strong>{{ email }}</strong>.
+        {% else %}
+          Enter the 6-digit security code generated for <strong>{{ email }}</strong>.
+        {% endif %}
+      </p>
+    </div>
+
+    {% if dev_otp %}
+      <div class="dev-banner" role="note">
+        <strong>Development Mode Only (SMTP not configured):</strong><br>
+        To receive real OTP emails in your inbox, configure <code>MAIL_SERVER</code>, <code>MAIL_USERNAME</code>, and <code>MAIL_PASSWORD</code> in <code>.env</code>.
+        For local testing, use this generated OTP:
+        <div><span class="dev-otp-code">{{ dev_otp }}</span></div>
+      </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('verify_otp') }}" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-group">
+        <label class="form-label" for="otp_code">{{ form.otp_code.label.text }}</label>
+        {{ form.otp_code(class="form-control otp-input", id="otp_code", maxlength="6", inputmode="numeric", pattern="[0-9]{6}", placeholder="000000", autocomplete="one-time-code", autofocus=true) }}
+        {% for error in form.otp_code.errors %}
+          <div class="field-error">{{ error }}</div>
+        {% endfor %}
+        <div style="display:flex; justify-content:space-between; color:var(--text-muted); font-size:0.84rem; margin-top:0.45rem;">
+          <span>Attempts used: <strong>{{ attempts_used }} / {{ max_attempts }}</strong></span>
+          <span>Expires in: <strong id="otp-expiry-countdown" data-expiry="{{ expires_in_seconds }}">--:--</strong></span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Verify &amp; Continue</button>
+    </form>
+
+    <form method="POST" action="{{ url_for('resend_otp') }}" style="margin-top:0.85rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" id="resend-otp-btn" data-cooldown="{{ cooldown_remaining }}" class="btn btn-light btn-block">
+        Resend OTP
+      </button>
+    </form>
+
+    <div class="auth-footer-links">
+      <a href="{{ url_for('login') }}">Back to Sign In</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

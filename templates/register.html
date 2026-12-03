@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-card-header">
+      <div class="auth-icon-circle" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
+        </svg>
+      </div>
+      <h1>Create Your Account</h1>
+      <p>Join SecureCloud Auth with hardened credential protection.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('register') }}" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        <label class="form-label" for="full_name">{{ form.full_name.label.text }}</label>
+        {{ form.full_name(class="form-control", id="full_name", placeholder="e.g., Ananya Sharma", autocomplete="name") }}
+        {% for error in form.full_name.errors %}
+          <div class="field-error">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">{{ form.email.label.text }}</label>
+        {{ form.email(class="form-control", id="email", type="email", placeholder="you@example.com", autocomplete="email") }}
+        {% for error in form.email.errors %}
+          <div class="field-error">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">{{ form.password.label.text }}</label>
+        <div class="input-wrapper">
+          {{ form.password(class="form-control input-with-toggle", id="password", placeholder="Create a strong password", autocomplete="new-password", **{"data-password-strength": "true"}) }}
+          <button type="button" class="password-toggle-btn" data-toggle-password="password">Show</button>
+        </div>
+        {% for error in form.password.errors %}
+          <div class="field-error">{{ error }}</div>
+        {% endfor %}
+
+        <div class="strength-meter" aria-live="polite">
+          <div class="strength-bar-track">
+            <div class="strength-bar-fill" id="strength-bar-fill"></div>
+          </div>
+          <div class="strength-text" id="strength-label">Password strength: Enter a password</div>
+          <ul class="pw-checklist">
+            <li id="rule-length">8+ characters</li>
+            <li id="rule-upper">Uppercase (A-Z)</li>
+            <li id="rule-lower">Lowercase (a-z)</li>
+            <li id="rule-digit">Number (0-9)</li>
+            <li id="rule-special">Special char (!@#$...)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">{{ form.confirm_password.label.text }}</label>
+        <div class="input-wrapper">
+          {{ form.confirm_password(class="form-control input-with-toggle", id="confirm_password", placeholder="Re-enter your password", autocomplete="new-password") }}
+          <button type="button" class="password-toggle-btn" data-toggle-password="confirm_password">Show</button>
+        </div>
+        <div id="confirm-match-hint" style="font-size:0.8rem; margin-top:0.3rem;"></div>
+        {% for error in form.confirm_password.errors %}
+          <div class="field-error">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-label">
+          {{ form.accept_terms(id="accept_terms") }}
+          <span>I agree to the Terms &amp; Conditions and Security Policy</span>
+        </label>
+        {% for error in form.accept_terms.errors %}
+          <div class="field-error">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+
+    <div class="auth-footer-links">
+      Already have an account? <a href="{{ url_for('login') }}"><strong>Sign In</strong></a>
+    </div>
+  </div>
+</div>
+{% endblock %}

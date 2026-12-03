@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Access Denied{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card" style="text-align:center;">
+    <div class="auth-icon-circle" style="background:linear-gradient(135deg,#dc2626,#7f1d1d);" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+      </svg>
+    </div>
+    <h1 style="color:#991b1b; margin-bottom:0.5rem;">403 &mdash; Access Denied</h1>
+    <p style="color:var(--text-muted); margin-bottom:1.5rem;">
+      You do not have administrator permissions to view this resource. This unauthorized access attempt has been recorded in the security log.
+    </p>
+    <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Return to User Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-primary">Sign In</a>
+      {% endif %}
+      <a href="{{ url_for('index') }}" class="btn btn-light">Home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

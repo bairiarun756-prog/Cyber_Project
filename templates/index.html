@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div>
+      <span class="hero-badge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        Zero-Trust Cloud Authentication
+      </span>
+      <h1 class="hero-title">Secure Cloud-Based Login and Authentication System</h1>
+      <p class="hero-subtitle">
+        A resilient, cloud-ready identity and access management platform featuring cryptographic password
+        hashing, six-digit email OTP verification, brute-force lockout, role-based access control,
+        and real-time security audit logging.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Create Secure Account</a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline-light">Sign In to Portal</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <strong>2-Factor OTP</strong>
+          <span>Hashed 6-digit verification</span>
+        </div>
+        <div class="hero-stat">
+          <strong>Brute-Force Shield</strong>
+          <span>Rate limit &amp; auto-lockout</span>
+        </div>
+        <div class="hero-stat">
+          <strong>Cloud Ready</strong>
+          <span>SQLite &amp; PostgreSQL support</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <img src="{{ url_for('static', filename='images/security-shield.svg') }}" alt="Cloud Authentication Shield Illustration">
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="container">
+    <div class="section-header">
+      <h2>Core Platform Modules</h2>
+      <p>Designed with modular Flask architecture for academic excellence and production readiness.</p>
+    </div>
+
+    <div class="card-grid-3">
+      <article class="card card-hover">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
+          </svg>
+        </div>
+        <h3>Validated User Registration</h3>
+        <p>Enforces strong password complexity, email normalization, duplicate checks, and salted cryptographic hashing before persistence.</p>
+      </article>
+
+      <article class="card card-hover">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+          </svg>
+        </div>
+        <h3>Email OTP 2-Step Verification</h3>
+        <p>Generates CSPRNG 6-digit OTPs stored exclusively as hashes with expiration windows, attempt caps, and resend cooldowns.</p>
+      </article>
+
+      <article class="card card-hover">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>
+          </svg>
+        </div>
+        <h3>User &amp; Admin Dashboards</h3>
+        <p>Personalized authenticated user workspace alongside a strict RBAC-protected admin console for account governance.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section-block section-alt">
+  <div class="container">
+    <div class="section-header">
+      <h2>Defense-in-Depth Security Controls</h2>
+      <p>Built according to OWASP authentication and session management best practices.</p>
+    </div>
+
+    <div class="card-grid-4">
+      <div class="card">
+        <h3>CSRF &amp; SQLi Defense</h3>
+        <p>Flask-WTF CSRF tokens on every state-changing form and parameterized SQLAlchemy ORM queries.</p>
+      </div>
+      <div class="card">
+        <h3>Rate Limit &amp; Lockout</h3>
+        <p>Flask-Limiter request throttling combined with temporary account lockouts after repeated failures.</p>
+      </div>
+      <div class="card">
+        <h3>Hardened Sessions</h3>
+        <p>HttpOnly, SameSite=Lax, HTTPS-ready cookies with automatic server-side inactivity expiration.</p>
+      </div>
+      <div class="card">
+        <h3>Security Audit Trail</h3>
+        <p>Every login, failed attempt, OTP event, password reset, and RBAC denial is timestamped safely.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

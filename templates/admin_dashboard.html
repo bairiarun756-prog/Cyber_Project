@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  <aside class="sidebar" id="dashboard-sidebar">
+    <div>
+      <div class="sidebar-user-box">
+        <div class="sidebar-user-name">{{ current_user.full_name }}</div>
+        <div class="sidebar-user-email">{{ current_user.email }}</div>
+        <div style="margin-top:0.45rem;">
+          <span class="badge badge-warning">ADMIN RBAC</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Admin sidebar">
+        <a href="{{ url_for('dashboard') }}" class="sidebar-link">User Overview</a>
+        <a href="{{ url_for('profile') }}" class="sidebar-link">Profile &amp; Security</a>
+        <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link active">Admin Console</a>
+      </nav>
+    </div>
+
+    <form action="{{ url_for('logout') }}" method="POST" style="margin-top:1.5rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline-light btn-block">Secure Logout</button>
+    </form>
+  </aside>
+
+  <section class="dashboard-main">
+    <div class="dashboard-header">
+      <div>
+        <h1>Administrator Security Console</h1>
+        <p>Role-based governance of registered accounts and authentication audit logs.</p>
+      </div>
+      <button type="button" id="mobile-sidebar-toggle" class="btn btn-light btn-sm mobile-sidebar-btn">
+        Menu
+      </button>
+    </div>
+
+    <div class="card-grid-4">
+      <div class="stat-card">
+        <div class="stat-label">Total Registered Users</div>
+        <div class="stat-value">{{ total_users }}</div>
+        <div class="stat-sub">All roles included</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Accounts</div>
+        <div class="stat-value" style="color:var(--success);">{{ active_users }}</div>
+        <div class="stat-sub">Permitted to authenticate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Deactivated Accounts</div>
+        <div class="stat-value" style="color:var(--danger);">{{ inactive_users }}</div>
+        <div class="stat-sub">Blocked from login</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Security Alerts</div>
+        <div class="stat-value" style="color:var(--warning);">{{ failed_events_count }}</div>
+        <div class="stat-sub">Failed / Blocked events</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.25rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+      <div>
+        <h3 style="margin-bottom:0.25rem;">Email OTP Delivery Status</h3>
+        <p style="margin:0;">
+          {% if smtp_configured %}
+            <span class="badge badge-success">Live SMTP Active</span>
+            <span style="margin-left:0.5rem;">Server: <strong>{{ smtp_server }}</strong></span>
+          {% else %}
+            <span class="badge badge-warning">Development Fallback Mode</span>
+            <span style="margin-left:0.5rem;">Configure <code>MAIL_SERVER</code>, <code>MAIL_USERNAME</code>, and <code>MAIL_PASSWORD</code> in <code>.env</code> to send real emails.</span>
+          {% endif %}
+        </p>
+      </div>
+      <form method="POST" action="{{ url_for('admin_test_email') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-primary btn-sm">Send Test Email to Admin</button>
+      </form>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <h2>Registered Users Directory</h2>
+        <form method="GET" action="{{ url_for('admin_dashboard') }}" class="search-bar">
+          <input type="text" name="q" value="{{ search_q }}" placeholder="Search name or email...">
+          <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+          {% if search_q %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-light btn-sm">Clear</a>
+          {% endif %}
+        </form>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Registered (UTC)</th>
+              <th>Last Login (UTC)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+              <tr>
+                <td>#{{ user.user_id }}</td>
+                <td><strong>{{ user.full_name }}</strong></td>
+                <td>{{ user.email }}</td>
+                <td>
+                  <span class="badge {{ 'badge-warning' if user.is_admin else 'badge-info' }}">
+                    {{ user.role|upper }}
+                  </span>
+                </td>
+                <td>
+                  {% if user.is_active %}
+                    <span class="badge badge-success">Active</span>
+                  {% else %}
+                    <span class="badge badge-danger">Deactivated</span>
+                  {% endif %}
+                </td>
+                <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>{{ user.last_login_at.strftime('%Y-%m-%d %H:%M') if user.last_login_at else 'Never' }}</td>
+                <td>
+                  {% if user.user_id == current_user.user_id %}
+                    <span style="color:var(--text-muted); font-size:0.82rem;">Current Admin</span>
+                  {% else %}
+                    <form method="POST" action="{{ url_for('toggle_user_status', user_id=user.user_id) }}" style="display:inline;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      {% if user.is_active %}
+                        <button type="submit" class="btn btn-danger btn-sm">Deactivate</button>
+                      {% else %}
+                        <button type="submit" class="btn btn-success btn-sm">Reactivate</button>
+                      {% endif %}
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="8">No matching user accounts found.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <h2>System-Wide Login &amp; Security Audit Logs</h2>
+        <span class="badge badge-info">Latest 25 Events</span>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Log ID</th>
+              <th>User ID</th>
+              <th>Event Type</th>
+              <th>Status</th>
+              <th>IP Address</th>
+              <th>Details</th>
+              <th>Timestamp (UTC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in recent_logs %}
+              <tr>
+                <td>#{{ log.log_id }}</td>
+                <td>{{ '#' ~ log.user_id if log.user_id else 'Unknown' }}</td>
+                <td><strong>{{ log.event_type }}</strong></td>
+                <td>
+                  {% if log.status == 'SUCCESS' %}
+                    <span class="badge badge-success">{{ log.status }}</span>
+                  {% elif log.status in ['FAILED', 'BLOCKED'] %}
+                    <span class="badge badge-danger">{{ log.status }}</span>
+                  {% else %}
+                    <span class="badge badge-warning">{{ log.status }}</span>
+                  {% endif %}
+                </td>
+                <td>{{ log.ip_address or 'N/A' }}</td>
+                <td>{{ log.details or '-' }}</td>
+                <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="7">No security events logged yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Profile & Security{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  <aside class="sidebar" id="dashboard-sidebar">
+    <div>
+      <div class="sidebar-user-box">
+        <div class="sidebar-user-name">{{ current_user.full_name }}</div>
+        <div class="sidebar-user-email">{{ current_user.email }}</div>
+        <div style="margin-top:0.45rem;">
+          <span class="badge badge-info">{{ current_user.role|upper }}</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard sidebar">
+        <a href="{{ url_for('dashboard') }}" class="sidebar-link">Overview Dashboard</a>
+        <a href="{{ url_for('profile') }}" class="sidebar-link active">Profile &amp; Security</a>
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link">Admin Console</a>
+        {% endif %}
+      </nav>
+    </div>
+
+    <form action="{{ url_for('logout') }}" method="POST" style="margin-top:1.5rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline-light btn-block">Secure Logout</button>
+    </form>
+  </aside>
+
+  <section class="dashboard-main">
+    <div class="dashboard-header">
+      <div>
+        <h1>Profile &amp; Security Settings</h1>
+        <p>Manage your identity details and rotate your account password.</p>
+      </div>
+      <button type="button" id="mobile-sidebar-toggle" class="btn btn-light btn-sm mobile-sidebar-btn">
+        Menu
+      </button>
+    </div>
+
+    <div class="card-grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">Account Profile</h3>
+        <form method="POST" action="{{ url_for('profile') }}" novalidate>
+          {{ profile_form.hidden_tag() }}
+          <input type="hidden" name="action" value="update_profile">
+
+          <div class="form-group">
+            <label class="form-label" for="full_name">Full Name</label>
+            {{ profile_form.full_name(class="form-control", id="full_name") }}
+            {% for error in profile_form.full_name.errors %}
+              <div class="field-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="readonly_email">Registered Email (Immutable)</label>
+            <input type="email" id="readonly_email" class="form-control" value="{{ current_user.email }}" disabled>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="readonly_role">Assigned Role</label>
+            <input type="text" id="readonly_role" class="form-control" value="{{ current_user.role|capitalize }}" disabled>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Save Profile</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">Change Password</h3>
+        <form method="POST" action="{{ url_for('profile') }}" novalidate>
+          {{ password_form.hidden_tag() }}
+          <input type="hidden" name="action" value="change_password">
+
+          <div class="form-group">
+            <label class="form-label" for="current_password">Current Password</label>
+            <div class="input-wrapper">
+              {{ password_form.current_password(class="form-control input-with-toggle", id="current_password", autocomplete="current-password") }}
+              <button type="button" class="password-toggle-btn" data-toggle-password="current_password">Show</button>
+            </div>
+            {% for error in password_form.current_password.errors %}
+              <div class="field-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="new_password">New Password</label>
+            <div class="input-wrapper">
+              {{ password_form.new_password(class="form-control input-with-toggle", id="new_password", autocomplete="new-password", **{"data-password-strength": "true"}) }}
+              <button type="button" class="password-toggle-btn" data-toggle-password="new_password">Show</button>
+            </div>
+            {% for error in password_form.new_password.errors %}
+              <div class="field-error">{{ error }}</div>
+            {% endfor %}
+            <div class="strength-meter" aria-live="polite">
+              <div class="strength-bar-track">
+                <div class="strength-bar-fill" id="strength-bar-fill"></div>
+              </div>
+              <div class="strength-text" id="strength-label">Password strength: Enter a password</div>
+              <ul class="pw-checklist">
+                <li id="rule-length">8+ characters</li>
+                <li id="rule-upper">Uppercase (A-Z)</li>
+                <li id="rule-lower">Lowercase (a-z)</li>
+                <li id="rule-digit">Number (0-9)</li>
+                <li id="rule-special">Special char (!@#$...)</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="confirm_new_password">Confirm New Password</label>
+            <div class="input-wrapper">
+              {{ password_form.confirm_new_password(class="form-control input-with-toggle", id="confirm_new_password", autocomplete="new-password") }}
+              <button type="button" class="password-toggle-btn" data-toggle-password="confirm_new_password">Show</button>
+            </div>
+            {% for error in password_form.confirm_new_password.errors %}
+              <div class="field-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

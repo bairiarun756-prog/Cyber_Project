@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}User Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  <aside class="sidebar" id="dashboard-sidebar">
+    <div>
+      <div class="sidebar-user-box">
+        <div class="sidebar-user-name">{{ current_user.full_name }}</div>
+        <div class="sidebar-user-email">{{ current_user.email }}</div>
+        <div style="margin-top:0.45rem;">
+          <span class="badge badge-info">{{ current_user.role|upper }}</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard sidebar">
+        <a href="{{ url_for('dashboard') }}" class="sidebar-link active">
+          <span>Overview Dashboard</span>
+        </a>
+        <a href="{{ url_for('profile') }}" class="sidebar-link">
+          <span>Profile &amp; Security</span>
+        </a>
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link">
+            <span>Admin Console</span>
+          </a>
+        {% endif %}
+      </nav>
+    </div>
+
+    <form action="{{ url_for('logout') }}" method="POST" style="margin-top:1.5rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline-light btn-block">Secure Logout</button>
+    </form>
+  </aside>
+
+  <section class="dashboard-main">
+    <div class="dashboard-header">
+      <div>
+        <h1>Welcome, {{ current_user.full_name }}</h1>
+        <p>Your account is authenticated and monitored with real-time security logs.</p>
+      </div>
+      <button type="button" id="mobile-sidebar-toggle" class="btn btn-light btn-sm mobile-sidebar-btn">
+        Menu
+      </button>
+    </div>
+
+    <div class="card-grid-4">
+      <div class="stat-card">
+        <div class="stat-label">Auth Status</div>
+        <div class="stat-value" style="color:var(--success);">Verified</div>
+        <div class="stat-sub">{{ auth_method }}</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Account State</div>
+        <div class="stat-value">{{ "Active" if current_user.is_active else "Inactive" }}</div>
+        <div class="stat-sub">Role: {{ current_user.role|capitalize }}</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Successful Logins</div>
+        <div class="stat-value">{{ total_user_logins }}</div>
+        <div class="stat-sub">Recorded in audit trail</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Failed Attempts</div>
+        <div class="stat-value">{{ failed_attempts_count }}</div>
+        <div class="stat-sub">Historical failed checks</div>
+      </div>
+    </div>
+
+    <div class="card-grid-2" style="margin-top:1.4rem;">
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">Account Information</h3>
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-key">User ID</span>
+            <span class="info-val">#{{ current_user.user_id }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Full Name</span>
+            <span class="info-val">{{ current_user.full_name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Email Address</span>
+            <span class="info-val">{{ current_user.email }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Account Created</span>
+            <span class="info-val">{{ current_user.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Last Successful Login</span>
+            <span class="info-val">
+              {{ current_user.last_login_at.strftime('%Y-%m-%d %H:%M UTC') if current_user.last_login_at else 'First Session' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">Security Posture</h3>
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-key">Password Hashing</span>
+            <span class="info-val"><span class="badge badge-success">Werkzeug Salted Hash</span></span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Email 2FA OTP</span>
+            <span class="info-val"><span class="badge badge-success">{{ "Enabled" if otp_enabled else "Optional" }}</span></span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">CSRF Protection</span>
+            <span class="info-val"><span class="badge badge-success">Active</span></span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Session Cookie Mode</span>
+            <span class="info-val"><span class="badge badge-info">HttpOnly + SameSite=Lax</span></span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Profile Actions</span>
+            <span class="info-val"><a href="{{ url_for('profile') }}" class="btn btn-outline-primary btn-sm">Manage Profile</a></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <h2>Recent Login &amp; Security Activity</h2>
+        <span class="badge badge-info">Latest 10 Events</span>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Event Type</th>
+              <th>Status</th>
+              <th>IP Address</th>
+              <th>Details</th>
+              <th>Timestamp (UTC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in recent_logs %}
+              <tr>
+                <td><strong>{{ log.event_type }}</strong></td>
+                <td>
+                  {% if log.status == 'SUCCESS' %}
+                    <span class="badge badge-success">{{ log.status }}</span>
+                  {% elif log.status in ['FAILED', 'BLOCKED'] %}
+                    <span class="badge badge-danger">{{ log.status }}</span>
+                  {% else %}
+                    <span class="badge badge-warning">{{ log.status }}</span>
+                  {% endif %}
+                </td>
+                <td>{{ log.ip_address or 'N/A' }}</td>
+                <td>{{ log.details or '-' }}</td>
+                <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5">No security events recorded yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
